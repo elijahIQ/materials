@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentence Patterns Quiz | IQ Tech</title>
+
+<style>
+/* (Same CSS as before, only minor tweaks for MCQs) */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  background: linear-gradient(135deg, #141e30, #243b55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+header { width: 100%; background: #003366; color: white; padding: 20px; text-align: center; font-size: 24px; font-weight: bold; border-radius: 10px 10px 0 0; margin-bottom: 10px; }
+nav { display: flex; justify-content: center; align-items: center; gap: 30px; background: #0055aa; padding: 12px; width: 100%; border-radius: 0 0 20px 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+nav a { color: white; text-decoration: none; font-weight: bold; font-size: 15px; transition: 0.3s; }
+nav a:hover { color: #ffd700; }
+.page { display: flex; justify-content: center; gap: 20px; width: 100%; max-width: 1200px; align-items: flex-start; }
+.ad-side { width: 160px; background: #ddd; text-align: center; padding: 10px; font-weight: bold; border-radius: 10px; min-height: 300px; display: flex; justify-content: center; align-items: center; }
+.container { flex: 1; max-width: 900px; width: 100%; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-radius: 25px; box-shadow: 0 25px 60px rgba(0,0,0,0.35); padding: 40px; transition: 0.3s ease; }
+.ad-inline { margin: 20px 0; background: #ccc; padding: 15px; text-align: center; font-weight: bold; border-radius: 8px; }
+.setup { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+.setup input { padding: 14px; border-radius: 12px; border: 1px solid #ddd; font-size: 15px; transition: 0.3s; }
+.setup input:focus { outline: none; border-color: #1e3c72; box-shadow: 0 0 10px rgba(30,60,114,0.3); }
+button { padding: 14px; border: none; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 14px; transition: 0.3s ease; }
+.start-btn { width: 100%; background: #1e3c72; color: white; margin-bottom: 15px; }
+.start-btn:hover { background: #2a5298; transform: translateY(-2px); }
+.nav-buttons { display: flex; justify-content: space-between; margin-top: 20px; gap: 10px; }
+.nav-buttons button { background: #2a5298; color: white; flex: 1; }
+.nav-buttons button:hover { background: #1e3c72; }
+#submitAll { display: none; width: 100%; margin-top: 20px; background: #28a745; color: white; }
+#submitAll:hover { background: #1f7d36; }
+.timer { text-align: center; font-weight: bold; font-size: 18px; margin: 20px 0; color: #c0392b; }
+.question-box { background: #f8f9fb; padding: 18px; border-radius: 18px; margin-bottom: 15px; border: 1px solid #eee; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+.question-box p { margin-bottom: 8px; font-weight: 500; }
+.feedback { margin-top: 6px; font-weight: bold; }
+.correct { color: #28a745; }
+.wrong { color: #c0392b; }
+#scoreBox { margin-top: 20px; padding: 15px; border-radius: 15px; background: #eafaf1; border-left: 6px solid #28a745; font-weight: bold; text-align: center; font-size: 18px; }
+.ad-bottom { width: 100%; background: #ccc; text-align: center; padding: 15px; font-weight: bold; border-radius: 8px; margin-top: 20px; }
+@media(max-width:900px){ .ad-side { display: none; } .setup { grid-template-columns: 1fr; } }
+</style>
+</head>
+
+<body>
+
+<header>IQ Tech  Quiz</header>
+
+<nav>
+  <a href="topics.html">Topics</a>
+  <a href="pdf.html">PDFs</a>
+  <a href="about.html">About</a>
+</nav>
+
+<div class="page">
+  <div class="ad-side">Left Ad</div>
+
+  <div class="container">
+    <div class="ad-inline">Top Banner Ad</div>
+
+    <div class="setup">
+      <input type="number" id="range" placeholder="Number of Questions (e.g. 20)">
+      <input type="number" id="timeLimit" placeholder="Time (minutes)">
+    </div>
+
+    <button class="start-btn" onclick="startQuiz()">Start Quiz</button>
+
+    <div class="timer" id="timer"></div>
+
+    <div class="ad-inline">In-Quiz Ad</div>
+
+    <div id="quizArea"></div>
+
+    <div class="nav-buttons">
+      <button id="prevBtn" onclick="prevPage()">Previous</button>
+      <button id="nextBtn" onclick="nextPage()">Next</button>
+    </div>
+
+    <button id="submitAll" onclick="submitQuiz()">Submit Quiz</button>
+
+    <div id="scoreBox"></div>
+
+    <div class="ad-bottom">Bottom Banner Ad</div>
+  </div>
+
+  <div class="ad-side">Right Ad</div>
+</div>
+
+<script>
+// QUESTIONS - Now include options for MCQs
+const questionsOriginal = [
+
+  { "q": "Matter can be classified into which three states?", "options": ["Solid, liquid and gas","Metal, non-metal and gas","Water, oil and air","Hard, soft and rough"], "answer": "Solid, liquid and gas" },
+  { "q": "Which state of matter has a definite shape and definite volume?", "options": ["Solid","Liquid","Gas","Vapour"], "answer": "Solid" },
+  { "q": "Which state of matter has a definite volume but no definite shape?", "options": ["Liquid","Solid","Gas","Vapour"], "answer": "Liquid" },
+  { "q": "Which state of matter has neither a definite shape nor a definite volume?", "options": ["Gas","Solid","Liquid","Crystal"], "answer": "Gas" },
+  { "q": "Which of the following is an example of a liquid?", "options": ["Water","Stone","Oxygen","Gold"], "answer": "Water" },
+  { "q": "Which of the following is an example of a solid?", "options": ["Pebble","Kerosene","Hydrogen","Oxygen"], "answer": "Pebble" },
+  { "q": "Which of the following is an example of a gas?", "options": ["Oxygen","Water","Gold","Stone"], "answer": "Oxygen" },
+  { "q": "What type of matter is kerosene?", "options": ["Liquid","Solid","Gas","Metal"], "answer": "Liquid" },
+  { "q": "What type of matter is diamond?", "options": ["Solid","Liquid","Gas","Vapour"], "answer": "Solid" },
+  { "q": "What type of matter is helium?", "options": ["Gas","Liquid","Solid","Crystal"], "answer": "Gas" },
+
+  { "q": "Solids have a fixed shape because their particles are held together by ____ forces.", "options": ["strong","weak","zero","negligible"], "answer": "strong" },
+  { "q": "The particles of a solid are generally ____ packed.", "options": ["tightly","loosely","widely","randomly"], "answer": "tightly" },
+  { "q": "Which state of matter is rigid in structure?", "options": ["Solid","Liquid","Gas","Vapour"], "answer": "Solid" },
+  { "q": "A solid generally ____ be compressed.", "options": ["cannot easily","can easily","must always","can freely"], "answer": "cannot easily" },
+  { "q": "Which state of matter has particles fixed in place and in contact?", "options": ["Solid","Liquid","Gas","Vapour"], "answer": "Solid" },
+  { "q": "Which of the following is a property of solids?", "options": ["Fixed shape","No fixed volume","Highly compressible","Fills the entire container"], "answer": "Fixed shape" },
+  { "q": "Which material is listed as an example of a solid?", "options": ["Chalk","Petrol","Helium","Carbon dioxide"], "answer": "Chalk" },
+  { "q": "Which of the following is a solid material?", "options": ["Bar magnet","Diesel","Ozone","Ethanol"], "answer": "Bar magnet" },
+  { "q": "Which of these is NOT a solid?", "options": ["Petrol","Gold","Stone","Knife"], "answer": "Petrol" },
+  { "q": "Solid particles generally have ____ kinetic energy compared with gas particles.", "options": ["low","high","the highest","unlimited"], "answer": "low" },
+
+  { "q": "Liquids have a fixed ____.", "options": ["volume","shape","colour","container"], "answer": "volume" },
+  { "q": "Liquids have no fixed ____.", "options": ["shape","volume","mass","amount"], "answer": "shape" },
+  { "q": "A liquid takes the shape of its ____.", "options": ["container","particles","colour","surface"], "answer": "container" },
+  { "q": "The particles of a liquid are generally ____ but not arranged in a fixed order.", "options": ["close together","far apart","completely separated","fixed in place"], "answer": "close together" },
+  { "q": "The attractive forces between liquid particles are ____ than those in solids.", "options": ["weaker","stronger","equal","non-existent"], "answer": "weaker" },
+  { "q": "Which property allows liquids to move from one place to another?", "options": ["Flowing","Rigidity","Fixed shape","Compression"], "answer": "Flowing" },
+  { "q": "Which of the following is a liquid?", "options": ["Ethanol","Gold","Hydrogen","Diamond"], "answer": "Ethanol" },
+  { "q": "Which of the following is NOT a liquid?", "options": ["Stone","Soup","Diesel","Palm wine"], "answer": "Stone" },
+  { "q": "Which of the following is listed as a liquid material?", "options": ["Orange juice","Rock","Helium","Hydrogen"], "answer": "Orange juice" },
+  { "q": "Liquid particles can ____ past one another.", "options": ["slip","remain fixed","become rigid","disappear"], "answer": "slip" },
+
+  { "q": "Gases have ____ shape and volume.", "options": ["no definite","a definite","a fixed","a rigid"], "answer": "no definite" },
+  { "q": "Gas particles are generally ____ apart.", "options": ["far","tightly","closely","firmly"], "answer": "far" },
+  { "q": "The force of attraction between gas particles is ____.", "options": ["very weak","very strong","moderate","strong"], "answer": "very weak" },
+  { "q": "Gases expand to ____.", "options": ["fill the available space","form a fixed shape","remain in one place","become solids"], "answer": "fill the available space" },
+  { "q": "Gas particles move freely in ____ directions.", "options": ["all","one","two","no"], "answer": "all" },
+  { "q": "Which state of matter is highly compressible?", "options": ["Gas","Solid","Liquid","Crystal"], "answer": "Gas" },
+  { "q": "Which of the following is a gas?", "options": ["Hydrogen","Honey","Sugar","Wood"], "answer": "Hydrogen" },
+  { "q": "Which of the following is NOT a gas?", "options": ["Kerosene","Ozone","Nitrogen","Carbon dioxide"], "answer": "Kerosene" },
+  { "q": "Why do gases have no fixed volume?", "options": ["Their particles are far apart","Their particles are tightly packed","They have strong attraction forces","They are rigid"], "answer": "Their particles are far apart" },
+  { "q": "Gas particles constantly collide with each other and the walls of their container, producing ____.", "options": ["pressure","rigidity","colour","shape"], "answer": "pressure" },
+
+  { "q": "Which state of matter has the strongest intermolecular force according to the material?", "options": ["Solid","Liquid","Gas","All have equal forces"], "answer": "Solid" },
+  { "q": "Which state has moderate attractive forces between its particles?", "options": ["Liquid","Solid","Gas","None"], "answer": "Liquid" },
+  { "q": "Which state has the weakest attractive forces between particles?", "options": ["Gas","Liquid","Solid","Crystal"], "answer": "Gas" },
+  { "q": "Which state of matter has particles with the highest kinetic energy?", "options": ["Gas","Solid","Liquid","None"], "answer": "Gas" },
+  { "q": "Which state has intermediate kinetic energy according to the material?", "options": ["Liquid","Solid","Gas","Crystal"], "answer": "Liquid" },
+  { "q": "Which state of matter has the lowest diffusion rate?", "options": ["Solid","Liquid","Gas","Vapour"], "answer": "Solid" },
+  { "q": "Which state of matter has the highest diffusion rate?", "options": ["Gas","Liquid","Solid","Crystal"], "answer": "Gas" },
+  { "q": "Which state of matter is known by its flowing property?", "options": ["Liquid","Solid","Gas","Metal"], "answer": "Liquid" },
+  { "q": "Which state of matter flows and evaporates easily?", "options": ["Gas","Solid","Liquid","Rock"], "answer": "Gas" },
+  { "q": "Which of the following correctly describes a gas?", "options": ["It expands to fill the space available","It has a fixed shape","Its particles are tightly packed","It cannot be compressed"], "answer": "It expands to fill the space available" }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+];
+
+let questions = [];
+let userAnswers = [];
+let results = [];
+let currentPage = 0;
+let totalQuestions = 0;
+let timerInterval;
+let quizSubmitted = false;
+const pageSize = 5;
+
+// SHUFFLE
+function shuffle(arr){
+  return arr.sort(()=>Math.random()-0.5);
+}
+
+// START QUIZ
+function startQuiz(){
+  const count = parseInt(document.getElementById("range").value);
+  const minutes = parseInt(document.getElementById("timeLimit").value);
+
+  if(!count || !minutes || count > questionsOriginal.length){
+    alert("Enter valid number of questions and time.");
+    return;
+  }
+
+  clearInterval(timerInterval);
+  document.getElementById("scoreBox").innerHTML="";
+  document.getElementById("timer").innerText="";
+  document.getElementById("submitAll").style.display="none";
+
+  questions = shuffle([...questionsOriginal]).slice(0,count);
+  totalQuestions = questions.length;
+  userAnswers = Array(totalQuestions).fill("");
+  results = Array(totalQuestions).fill(null);
+  quizSubmitted = false;
+  currentPage = 0;
+
+  loadPage();
+  startTimer(minutes*60);
+}
+
+// TIMER
+function startTimer(seconds){
+  timerInterval = setInterval(()=>{
+    let m=Math.floor(seconds/60);
+    let s=seconds%60;
+
+    document.getElementById("timer").innerText=
+      `Time Left: ${m}:${s.toString().padStart(2,'0')}`;
+
+    if(seconds <= 0){
+      clearInterval(timerInterval);
+      submitQuiz();
+    }
+    seconds--;
+  },1000);
+}
+
+// LOAD PAGE
+function loadPage(){
+  const area = document.getElementById("quizArea");
+  area.innerHTML="";
+
+  const start=currentPage*pageSize;
+  const end=Math.min(start+pageSize,totalQuestions);
+
+  for(let i=start;i<end;i++){
+    let disabled = quizSubmitted ? "disabled" : "";
+    let optionsHtml = questions[i].options.map(opt =>
+      `<label>
+         <input type="radio" name="q${i}" value="${opt}" ${userAnswers[i]===opt?"checked":""} ${disabled} 
+           onclick="saveAnswer(${i},'${opt}')"> ${opt}
+       </label><br>`
+    ).join("");
+
+    area.innerHTML+=`
+      <div class="question-box">
+        <p><b>Q${i+1}.</b> ${questions[i].q}</p>
+        ${optionsHtml}
+        <div class="feedback ${results[i]===true?'correct':results[i]===false?'wrong':''}" id="fb${i}">
+          ${results[i]===true ? "Correct!" :
+            results[i]===false ? "Wrong! Correct: "+questions[i].answer : ""}
+        </div>
+      </div>`;
+  }
+
+  document.getElementById("prevBtn").style.display =
+    currentPage===0 ? "none":"inline-block";
+
+  document.getElementById("nextBtn").style.display =
+    end===totalQuestions ? "none":"inline-block";
+
+  checkIfAllAnswered();
+}
+
+// SAVE ANSWER
+function saveAnswer(index,value){
+  userAnswers[index] = value;
+  checkIfAllAnswered();
+}
+
+// CHECK IF ALL ANSWERED
+function checkIfAllAnswered(){
+  const allAnswered = userAnswers.every(ans => ans !== "");
+  if(!quizSubmitted){
+    document.getElementById("submitAll").style.display =
+      allAnswered ? "block" : "none";
+  }
+}
+
+// NAVIGATION
+function prevPage(){
+  if(currentPage>0){
+    currentPage--;
+    loadPage();
+  }
+}
+
+function nextPage(){
+  if((currentPage+1)*pageSize<totalQuestions){
+    currentPage++;
+    loadPage();
+  }
+}
+
+// SUBMIT QUIZ
+function submitQuiz(){
+  if(quizSubmitted) return;
+
+  clearInterval(timerInterval);
+  quizSubmitted = true;
+
+  let score=0;
+
+  for(let i=0;i<totalQuestions;i++){
+    const correct = userAnswers[i] === questions[i].answer;
+    results[i] = correct;
+    if(correct) score++;
+  }
+
+  document.getElementById("submitAll").style.display="none";
+  document.getElementById("scoreBox").innerHTML=
+    `Your Score: ${score} / ${totalQuestions}`;
+
+  loadPage();
+}
+</script>
+
+</body>
+</html>
